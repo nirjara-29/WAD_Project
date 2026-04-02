@@ -8,7 +8,7 @@ const Patient = require('../models/Patient');
 const getEMRsByPatient = async (req, res) => {
     try {
         const emrs = await EMR.find({ patient: req.params.patientId })
-            .populate('doctor')
+            .populate({ path: 'doctor', populate: { path: 'user', select: 'name email' } })
             .populate('appointment');
             
         res.json(emrs);

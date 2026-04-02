@@ -35,7 +35,28 @@ const BookAppointment = () => {
     }, [user.token]);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        
+        if (name === 'doctorId') {
+            setFormData({ ...formData, doctorId: value, date: '', timeSlot: '' });
+            return;
+        }
+
+        if (name === 'date' && formData.doctorId) {
+            // Use T12:00:00 to avoid timezone edge case shifting the date to the previous day
+            const selectedDate = new Date(value + 'T12:00:00');
+            const dayOfWeek = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
+            const selectedDoctor = doctors.find(d => d._id === formData.doctorId);
+            
+            if (selectedDoctor && selectedDoctor.availableDays && !selectedDoctor.availableDays.includes(dayOfWeek)) {
+                const docName = selectedDoctor.user?.name || "The selected doctor";
+                toast.error(`${docName} does not work on ${dayOfWeek}s. Please pick an available regular working day.`);
+                setFormData(prev => ({ ...prev, date: '', timeSlot: '' }));
+                return; // Stop here, do not update the state with the invalid date
+            }
+        }
+
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
     const handleSubmit = async (e) => {

@@ -10,14 +10,14 @@ const getAppointments = async (req, res) => {
         let appointments;
         if (req.user.role === 'Admin') {
             appointments = await Appointment.find()
-                .populate('patient')
-                .populate('doctor');
+                .populate({ path: 'patient', populate: { path: 'user', select: 'name email' } })
+                .populate({ path: 'doctor', populate: { path: 'user', select: 'name email' } });
         } else if (req.user.role === 'Doctor') {
             const doctor = await Doctor.findOne({ user: req.user._id });
             if(doctor){
                 appointments = await Appointment.find({ doctor: doctor._id })
-                    .populate('patient')
-                    .populate('doctor');
+                    .populate({ path: 'patient', populate: { path: 'user', select: 'name email' } })
+                    .populate({ path: 'doctor', populate: { path: 'user', select: 'name email' } });
             } else {
                 appointments = [];
             }
@@ -25,8 +25,8 @@ const getAppointments = async (req, res) => {
             const patient = await Patient.findOne({ user: req.user._id });
              if(patient){
                 appointments = await Appointment.find({ patient: patient._id })
-                    .populate('patient')
-                    .populate('doctor');
+                    .populate({ path: 'patient', populate: { path: 'user', select: 'name email' } })
+                    .populate({ path: 'doctor', populate: { path: 'user', select: 'name email' } });
             } else {
                 appointments = [];
             }

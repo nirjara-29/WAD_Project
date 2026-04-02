@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import DoctorDashboard from './pages/DoctorDashboard';
+import DoctorProfile from './pages/DoctorProfile';
 import PatientDashboard from './pages/PatientDashboard';
 import BookAppointment from './pages/BookAppointment';
 import NotFound from './pages/NotFound';
@@ -41,7 +42,8 @@ function App() {
               <Navigate to="/login" />
             } />
             <Route path="/admin/*" element={user?.role === 'Admin' ? <AdminDashboard /> : <Navigate to="/" />} />
-            <Route path="/doctor/*" element={user?.role === 'Doctor' ? <DoctorDashboard /> : <Navigate to="/" />} />
+            <Route path="/doctor" element={user?.role === 'Doctor' ? <DoctorDashboard /> : <Navigate to="/" />} />
+            <Route path="/doctor/profile" element={user?.role === 'Doctor' ? <DoctorProfile /> : <Navigate to="/" />} />
             <Route path="/patient" element={user?.role === 'Patient' ? <PatientDashboard /> : <Navigate to="/" />} />
             <Route path="/patient/book" element={user?.role === 'Patient' ? <BookAppointment /> : <Navigate to="/" />} />
           </Route>

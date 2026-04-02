@@ -6,12 +6,44 @@ import { Activity } from 'lucide-react';
 
 const Register = () => {
     const { register } = useAuth();
-    const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'Patient' });
+    const ALL_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const ALL_SLOTS = [
+        "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", 
+        "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", 
+        "04:00 PM", "05:00 PM", "06:00 PM"
+    ];
+
+    const [formData, setFormData] = useState({ 
+        name: '', email: '', password: '', role: 'Patient',
+        specialization: '', experienceYears: 0, contactNumber: '', consultationFee: 0,
+        availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        availableTimeSlots: ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"]
+    });
     const [loading, setLoading] = useState(false);
+
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
+
+    const toggleDay = (day) => {
+        setFormData(prev => ({
+            ...prev,
+            availableDays: prev.availableDays.includes(day)
+                ? prev.availableDays.filter(d => d !== day)
+                : [...prev.availableDays, day]
+        }));
+    };
+
+    const toggleSlot = (slot) => {
+        setFormData(prev => ({
+            ...prev,
+            availableTimeSlots: prev.availableTimeSlots.includes(slot)
+                ? prev.availableTimeSlots.filter(s => s !== slot)
+                : [...prev.availableTimeSlots, slot].sort((a, b) => ALL_SLOTS.indexOf(a) - ALL_SLOTS.indexOf(b))
+        }));
+    };
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -95,6 +127,52 @@ const Register = () => {
                             />
                         </div>
                     </div>
+                    
+                    {formData.role === 'Doctor' && (
+                        <div className="rounded-md shadow-sm space-y-4 border-t border-slate-200 dark:border-slate-700 pt-6 mt-6">
+                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Doctor Profile Details</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Specialization</label>
+                                    <input type="text" name="specialization" required={formData.role === 'Doctor'} value={formData.specialization} onChange={handleChange} className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="e.g. Cardiologist" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Experience (Years)</label>
+                                    <input type="number" name="experienceYears" required={formData.role === 'Doctor'} min="0" value={formData.experienceYears} onChange={handleChange} className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Contact Number</label>
+                                    <input type="text" name="contactNumber" required={formData.role === 'Doctor'} value={formData.contactNumber} onChange={handleChange} className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="+1234567890" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Consultation Fee ($)</label>
+                                    <input type="number" name="consultationFee" required={formData.role === 'Doctor'} min="0" value={formData.consultationFee} onChange={handleChange} className="appearance-none rounded-lg relative block w-full px-4 py-3 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                                </div>
+                            </div>
+                            <div className="pt-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Available Days</label>
+                                <div className="flex flex-wrap gap-2">
+                                    {ALL_DAYS.map(day => (
+                                        <button key={day} type="button" onClick={() => toggleDay(day)} className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${formData.availableDays.includes(day) ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
+                                            {day}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="pt-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Available Time Slots</label>
+                                <div className="flex flex-wrap gap-2">
+                                    {ALL_SLOTS.map(slot => (
+                                        <button key={slot} type="button" onClick={() => toggleSlot(slot)} className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${formData.availableTimeSlots.includes(slot) ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
+                                            {slot}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    
+
                     <div>
                         <button
                             type="submit"
